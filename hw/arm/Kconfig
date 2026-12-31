@@ -367,6 +367,9 @@ config RASPI
     select USB_DWC2
     select BCM2835_SPI
     select BCM2835_I2C
+    select OR_IRQ
+    select SPLIT_IRQ
+    select UNIMP
 
 config STM32F100_SOC
     bool
