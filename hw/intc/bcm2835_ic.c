@@ -85,18 +85,23 @@ static uint64_t bcm2835_ic_read(void *opaque, hwaddr offset, unsigned size)
 
     switch (offset) {
     case IRQ_PENDING_BASIC:
+    {
+        uint64_t gpu_summary = gpu_pending;
+
         /* bits 0-7: ARM irqs */
         res = s->arm_irq_level & s->arm_irq_enable;
-
-        /* bits 8 & 9: pending registers 1 & 2 */
-        res |= (((uint32_t)gpu_pending) != 0) << 8;
-        res |= ((gpu_pending >> 32) != 0) << 9;
 
         /* bits 10-20: selected GPU IRQs */
         for (i = 0; i < ARRAY_SIZE(irq_dups); i++) {
             res |= extract64(gpu_pending, irq_dups[i], 1) << (i + 10);
+            gpu_summary &= ~(UINT64_C(1) << irq_dups[i]);
         }
+
+        /* Summary bits exclude sources already represented in bits 10-20. */
+        res |= (((uint32_t)gpu_summary) != 0) << 8;
+        res |= ((gpu_summary >> 32) != 0) << 9;
         break;
+    }
     case IRQ_PENDING_1:
         res = gpu_pending;
         break;
@@ -107,22 +112,16 @@ static uint64_t bcm2835_ic_read(void *opaque, hwaddr offset, unsigned size)
         res = (s->fiq_enable << 7) | s->fiq_select;
         break;
     case IRQ_ENABLE_1:
+    case IRQ_DISABLE_1:
         res = s->gpu_irq_enable;
         break;
     case IRQ_ENABLE_2:
+    case IRQ_DISABLE_2:
         res = s->gpu_irq_enable >> 32;
         break;
     case IRQ_ENABLE_BASIC:
-        res = s->arm_irq_enable;
-        break;
-    case IRQ_DISABLE_1:
-        res = ~s->gpu_irq_enable;
-        break;
-    case IRQ_DISABLE_2:
-        res = ~s->gpu_irq_enable >> 32;
-        break;
     case IRQ_DISABLE_BASIC:
-        res = ~s->arm_irq_enable;
+        res = s->arm_irq_enable;
         break;
     default:
         qemu_log_mask(LOG_GUEST_ERROR, "%s: Bad offset %"HWADDR_PRIx"\n",
