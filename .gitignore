@@ -1,5 +1,6 @@
 /GNUmakefile
 /build/
+/build-pi1b/
 /.cache/
 /.vscode/
 *.pyc

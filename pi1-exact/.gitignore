@@ -1,0 +1,3 @@
+/results/
+*.elf
+__pycache__/
