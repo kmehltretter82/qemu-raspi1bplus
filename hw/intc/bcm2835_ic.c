@@ -212,10 +212,19 @@ static void bcm2835_ic_init(Object *obj)
     sysbus_init_irq(SYS_BUS_DEVICE(s), &s->fiq);
 }
 
+static int bcm2835_ic_post_load(void *opaque, int version_id)
+{
+    BCM2835ICState *s = opaque;
+
+    bcm2835_ic_update(s);
+    return 0;
+}
+
 static const VMStateDescription vmstate_bcm2835_ic = {
     .name = TYPE_BCM2835_IC,
     .version_id = 1,
     .minimum_version_id = 1,
+    .post_load = bcm2835_ic_post_load,
     .fields = (const VMStateField[]) {
         VMSTATE_UINT64(gpu_irq_level, BCM2835ICState),
         VMSTATE_UINT64(gpu_irq_enable, BCM2835ICState),
