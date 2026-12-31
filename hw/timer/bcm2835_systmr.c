@@ -8,8 +8,7 @@
  * Datasheet: BCM2835 ARM Peripherals (C6357-M-1398)
  * https://www.raspberrypi.org/app/uploads/2012/02/BCM2835-ARM-Peripherals.pdf
  *
- * Only the free running 64-bit counter is implemented.
- * The 4 COMPARE registers and the interruption are not implemented.
+ * Free running 64-bit counter at 1 MHz, with four compare interrupts.
  */
 
 #include "qemu/osdep.h"
@@ -123,6 +122,10 @@ static void bcm2835_systmr_reset(DeviceState *dev)
     BCM2835SystemTimerState *s = BCM2835_SYSTIMER(dev);
 
     memset(&s->reg, 0, sizeof(s->reg));
+    for (size_t i = 0; i < ARRAY_SIZE(s->tmr); i++) {
+        timer_del(&s->tmr[i].timer);
+        qemu_set_irq(s->tmr[i].irq, 0);
+    }
 }
 
 static void bcm2835_systmr_realize(DeviceState *dev, Error **errp)
