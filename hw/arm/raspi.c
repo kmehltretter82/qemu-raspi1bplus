@@ -357,6 +357,21 @@ static void raspi1ap_machine_class_init(ObjectClass *oc, const void *data)
     raspi_machine_class_init(mc, rmc->board_rev);
 };
 
+static void raspi1bplus_machine_class_init(ObjectClass *oc, const void *data)
+{
+    MachineClass *mc = MACHINE_CLASS(oc);
+    RaspiBaseMachineClass *rmc = RASPI_BASE_MACHINE_CLASS(oc);
+    static GlobalProperty defaults[] = {
+        { "bcm2835-fb", "vcram-size", "16777216" },
+    };
+
+    mc->auto_create_sdcard = true;
+    rmc->board_rev = 0x900032; /* B+ revision 1.2, measured on our board. */
+    raspi_machine_class_init(mc, rmc->board_rev);
+    mc->alias = "raspi1b";
+    compat_props_add(mc->compat_props, defaults, ARRAY_SIZE(defaults));
+};
+
 static void raspi2b_machine_class_init(ObjectClass *oc, const void *data)
 {
     MachineClass *mc = MACHINE_CLASS(oc);
@@ -397,6 +412,11 @@ static const TypeInfo raspi_machine_types[] = {
         .name           = MACHINE_TYPE_NAME("raspi1ap"),
         .parent         = TYPE_RASPI_MACHINE,
         .class_init     = raspi1ap_machine_class_init,
+        .interfaces     = arm_machine_interfaces,
+    }, {
+        .name           = MACHINE_TYPE_NAME("raspi1bplus"),
+        .parent         = TYPE_RASPI_MACHINE,
+        .class_init     = raspi1bplus_machine_class_init,
         .interfaces     = arm_machine_interfaces,
     }, {
         .name           = MACHINE_TYPE_NAME("raspi2b"),
